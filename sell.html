@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#ffffff" />
+    <title>TRADY · 판매 등록</title>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"
+    />
+    <link rel="stylesheet" href="/src/style.css" />
+    <link rel="stylesheet" href="/src/auth.css" />
+    <link rel="stylesheet" href="/src/market.css" />
+  </head>
+  <body class="market-page" data-market="sell">
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="brand" href="/" aria-label="TRADY 홈"><span class="brand-word">TRADY</span><span class="brand-dot" aria-hidden="true"></span></a>
+        <div class="header-actions">
+          <div class="auth-guest" hidden>
+            <a class="login-link" href="/?next=/sell#login">로그인</a>
+            <a class="signup-btn" href="/?next=/sell#signup">회원가입</a>
+          </div>
+          <div class="auth-user" hidden>
+            <a class="admin-btn" href="/admin" hidden>관리자</a>
+          </div>
+        </div>
+      </div>
+      <div class="header-search">
+        <div class="container">
+          <form class="search-form" action="/sell" method="get" role="search">
+            <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="11" cy="11" r="6.5" />
+              <path d="m16 16 4.2 4.2" />
+            </svg>
+            <input id="siteSearch" type="search" name="q" placeholder="인스타그램, 유튜브, 게임 계정 검색" aria-label="계정 검색" autocomplete="off" />
+          </form>
+        </div>
+      </div>
+    </header>
+
+    <main class="market-main">
+      <section class="market-hero">
+        <div class="container">
+          <p class="market-eyebrow">SELL</p>
+          <h1 class="market-title">판매 등록</h1>
+          <p class="market-sub">
+            팔려는 계정의 종류와 희망 가격을 적어 주세요.<br />
+            등록한 글은 아래 최근 판매 목록에 바로 보입니다.
+          </p>
+        </div>
+      </section>
+
+      <div class="container">
+        <div class="market-layout">
+          <section class="market-card">
+            <p class="listing-empty" id="authLoading">로그인 상태를 확인하는 중입니다.</p>
+
+            <div class="gate" id="marketGate" hidden>
+              <h2>로그인 후 등록할 수 있습니다</h2>
+              <p class="gate-text" id="gateMessage">회원만 판매 글을 등록할 수 있습니다.</p>
+              <div class="gate-actions">
+                <a class="btn-primary" href="/?next=/sell#login">로그인</a>
+                <a class="btn-ghost" href="/?next=/sell#signup">회원가입</a>
+              </div>
+            </div>
+
+            <form id="marketForm" novalidate hidden>
+              <h2 class="panel-title">판매 계정 정보</h2>
+              <p class="panel-note">모든 항목을 적어 주세요.</p>
+
+              <div class="m-field">
+                <label for="category">계정 종류</label>
+                <select id="category" name="category">
+                  <option value="">선택해 주세요</option>
+                  <option value="인스타그램">인스타그램</option>
+                  <option value="유튜브">유튜브</option>
+                  <option value="틱톡">틱톡</option>
+                  <option value="게임">게임</option>
+                  <option value="기타">기타</option>
+                </select>
+                <p class="m-error"></p>
+              </div>
+
+              <div class="m-field" id="gameField" hidden>
+                <label for="game">게임 이름</label>
+                <input id="game" name="game" type="text" maxlength="40" placeholder="예: 배틀그라운드, 리그 오브 레전드" />
+                <p class="m-error"></p>
+              </div>
+
+              <div class="m-field" id="contentField" hidden>
+                <label for="content">콘텐츠 분야</label>
+                <input id="content" name="content" type="text" maxlength="40" placeholder="예: 뷰티, 엔터테인먼트, 일상, 게임" />
+                <p class="m-error"></p>
+              </div>
+
+              <div class="m-field" id="followersField" hidden>
+                <label for="followers">구독자·팔로워 수</label>
+                <input id="followers" name="followers" type="number" inputmode="numeric" min="0" max="1000000000" step="1" placeholder="예: 12000" />
+                <p class="m-error"></p>
+              </div>
+
+              <div class="m-field">
+                <label for="title">제목</label>
+                <input id="title" name="title" type="text" maxlength="60" placeholder="예: 팔로워 1.2만 뷰티 계정 판매" />
+                <p class="m-error"></p>
+              </div>
+
+              <div class="m-field">
+                <label for="price">희망 판매 가격</label>
+                <input id="price" name="price" type="number" inputmode="numeric" min="1000" max="1000000000" step="1000" placeholder="예: 150000" />
+                <p class="m-hint">원 단위로 입력해 주세요.</p>
+                <p class="m-error"></p>
+              </div>
+
+              <div class="m-field">
+                <label for="description">계정 설명</label>
+                <textarea id="description" name="description" maxlength="1000" placeholder="게시물 수, 레벨, 연동 상태 등을 적어 주세요."></textarea>
+                <p class="m-hint"><span id="descCount">0</span> / 1,000자 · 최소 10자</p>
+                <p class="m-error"></p>
+              </div>
+
+              <p class="form-msg" id="formMessage" hidden></p>
+              <button class="m-submit" type="submit">판매 등록</button>
+            </form>
+          </section>
+
+          <section class="market-card">
+            <h2 class="panel-title">최근 판매 등록</h2>
+            <p class="panel-note" id="listNote">새로 등록된 순서입니다.</p>
+            <div class="listing-list" id="listingList">
+              <p class="listing-empty">불러오는 중...</p>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+
+    <nav class="tabbar" aria-label="주요 메뉴">
+      <div class="tabbar-inner">
+        <div class="tabbar-group">
+          <a class="tabbar-item" href="/">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4.5 20 11v9h-5.6v-5.6h-4.8V20H4z" /></svg>
+            <span>계정 거래</span>
+          </a>
+          <a class="tabbar-item" href="/#my-trade">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5h13l-3.2-3.2" /><path d="M20 15.5H7l3.2 3.2" /></svg>
+            <span>내 거래</span>
+          </a>
+        </div>
+        <button class="tabbar-plus is-active" type="button" data-register aria-haspopup="dialog" aria-expanded="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 8v8M8 12h8" /></svg>
+          <span>등록</span>
+        </button>
+        <div class="tabbar-group tabbar-group-end">
+          <a class="tabbar-item" href="/#chat">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 6.5h15v9.3h-8.9L6 20v-4.2H4.5z" /></svg>
+            <span>내 채팅</span>
+          </a>
+          <a class="tabbar-item" href="/my">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6" /><path d="M5.2 19.5c.6-3.4 3.4-5.2 6.8-5.2s6.2 1.8 6.8 5.2" /></svg>
+            <span>MY</span>
+          </a>
+        </div>
+      </div>
+    </nav>
+
+    <script type="module" src="/src/market.js"></script>
+  </body>
+</html>
