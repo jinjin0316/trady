@@ -21,6 +21,7 @@
       href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"
     />
     <link rel="stylesheet" href="/src/style.css" />
+    <link rel="stylesheet" href="/src/my-trade.css" />
   </head>
   <body>
     <header class="site-header">
@@ -91,7 +92,7 @@
             <a class="btn btn-outline" href="/sell">판매 등록하기</a>
           </div>
           <div class="hero-visual">
-            <img src="/hero-tv.png" alt="붉은 조명이 비치는 어두운 방의 TV" />
+            <img src="/hero-tv.webp" alt="붉은 조명이 비치는 어두운 방의 TV" />
             <span class="tv-name" aria-hidden="true">NETFLIX</span>
           </div>
         </div>
@@ -138,6 +139,38 @@
               </div>
             </section>
           </div>
+        </div>
+      </section>
+
+      <section class="my-trade" id="my-trade">
+        <div class="container">
+          <div class="section-head">
+            <h2>내 거래</h2>
+            <div class="section-sub">
+              <p>내가 등록한 판매·구매 글을 확인하고 정리할 수 있습니다.</p>
+              <a class="more" href="/sell">판매 등록</a>
+            </div>
+          </div>
+
+          <section class="member-panel my-trade-gate" id="myTradeGate" hidden>
+            <h2>로그인이 필요합니다</h2>
+            <p class="member-empty" id="myTradeGateText">로그인하면 내가 등록한 글을 볼 수 있습니다.</p>
+            <div class="welcome-actions">
+              <a class="welcome-btn primary" href="#login">로그인</a>
+              <a class="welcome-btn" href="#signup">회원가입</a>
+            </div>
+          </section>
+
+          <section class="member-panel" id="myTradeBody" hidden>
+            <div class="member-panel-head">
+              <h2>내가 등록한 글</h2>
+              <span class="my-trade-count" id="myTradeSummary">0건</span>
+            </div>
+            <p class="my-trade-notice" id="myTradeNotice" hidden>아직 실제로 등록한 글이 없어서 예시 글을 보여 줍니다.</p>
+            <div class="member-feed" id="myTradeList">
+              <p class="member-empty">불러오는 중...</p>
+            </div>
+          </section>
         </div>
       </section>
 
