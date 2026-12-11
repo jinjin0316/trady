@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#ffffff" />
+    <title>TRADY · 마이페이지</title>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"
+    />
+    <link rel="stylesheet" href="/src/style.css" />
+    <link rel="stylesheet" href="/src/auth.css" />
+    <link rel="stylesheet" href="/src/market.css" />
+  </head>
+  <body class="market-page" data-page="my">
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="brand" href="/" aria-label="TRADY 홈"><span class="brand-word">TRADY</span><span class="brand-dot" aria-hidden="true"></span></a>
+        <div class="header-actions">
+          <div class="auth-guest" hidden>
+            <a class="login-link" href="/?next=/my#login">로그인</a>
+            <a class="signup-btn" href="/?next=/my#signup">회원가입</a>
+          </div>
+          <div class="auth-user" hidden>
+            <a class="admin-btn" href="/admin" hidden>관리자</a>
+          </div>
+        </div>
+      </div>
+      <div class="header-search">
+        <div class="container">
+          <form class="search-form" action="/sell" method="get" role="search">
+            <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="11" cy="11" r="6.5" />
+              <path d="m16 16 4.2 4.2" />
+            </svg>
+            <input id="siteSearch" type="search" name="q" placeholder="인스타그램, 유튜브, 게임 계정 검색" aria-label="계정 검색" autocomplete="off" />
+          </form>
+        </div>
+      </div>
+    </header>
+
+    <main class="market-main">
+      <section class="market-hero">
+        <div class="container">
+          <p class="market-eyebrow">MY</p>
+          <h1 class="market-title">마이페이지</h1>
+          <p class="market-sub">내 정보를 확인하고, 로그아웃할 수 있습니다.</p>
+        </div>
+      </section>
+
+      <div class="container">
+        <section class="market-card" id="myLoading">
+          <p class="listing-empty">불러오는 중...</p>
+        </section>
+
+        <section class="market-card gate" id="myGate" hidden>
+          <h2>로그인이 필요합니다</h2>
+          <p class="gate-text" id="myGateText">로그인하면 내 정보를 볼 수 있습니다.</p>
+          <div class="gate-actions">
+            <a class="btn-primary" href="/?next=/my#login">로그인</a>
+            <a class="btn-ghost" href="/?next=/my#signup">회원가입</a>
+          </div>
+        </section>
+
+        <section class="market-card my-card" id="myProfile" hidden>
+          <div class="my-head">
+            <span class="my-avatar" id="myAvatar" aria-hidden="true">T</span>
+            <div>
+              <p class="my-nickname" id="myNickname">-</p>
+              <p class="my-account" id="myAccount">-</p>
+            </div>
+          </div>
+
+          <dl class="my-list">
+            <div><dt>아이디</dt><dd id="myUsername">-</dd></div>
+            <div><dt>이메일</dt><dd id="myEmail">-</dd></div>
+            <div><dt>이름</dt><dd id="myName">-</dd></div>
+            <div><dt>가입일</dt><dd id="myJoined">-</dd></div>
+          </dl>
+
+          <div class="my-actions">
+            <a class="welcome-btn primary" href="/sell">판매 등록</a>
+            <a class="welcome-btn" href="/buy">구매 등록</a>
+            <a class="welcome-btn" href="/admin" id="myAdmin" hidden>관리자</a>
+            <button class="welcome-btn" type="button" id="myLogout">로그아웃</button>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <nav class="tabbar" aria-label="주요 메뉴">
+      <div class="tabbar-inner">
+        <div class="tabbar-group">
+          <a class="tabbar-item" href="/">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4.5 20 11v9h-5.6v-5.6h-4.8V20H4z" /></svg>
+            <span>계정 거래</span>
+          </a>
+          <a class="tabbar-item" href="/#my-trade">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5h13l-3.2-3.2" /><path d="M20 15.5H7l3.2 3.2" /></svg>
+            <span>내 거래</span>
+          </a>
+        </div>
+        <button class="tabbar-plus" type="button" data-register aria-haspopup="dialog" aria-expanded="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 8v8M8 12h8" /></svg>
+          <span>등록</span>
+        </button>
+        <div class="tabbar-group tabbar-group-end">
+          <a class="tabbar-item" href="/#chat">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 6.5h15v9.3h-8.9L6 20v-4.2H4.5z" /></svg>
+            <span>내 채팅</span>
+          </a>
+          <a class="tabbar-item is-active" href="/my" aria-current="page">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6" /><path d="M5.2 19.5c.6-3.4 3.4-5.2 6.8-5.2s6.2 1.8 6.8 5.2" /></svg>
+            <span>MY</span>
+          </a>
+        </div>
+      </div>
+    </nav>
+
+    <script type="module" src="/src/my.js"></script>
+  </body>
+</html>
