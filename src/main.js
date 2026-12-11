@@ -113,6 +113,7 @@ function applyUser(user) {
   }
   writeAuthCache(user);
   setMemberHome(user);
+  setMyTrade(user);
 }
 
 /* ---------- Member home ---------- */
@@ -196,6 +197,201 @@ function setMemberHome(user) {
     memberFeedsLoaded = true;
     loadMemberFeeds();
   }
+}
+
+/* ---------- My trade ---------- */
+
+const myTradeGate = document.getElementById("myTradeGate");
+const myTradeBody = document.getElementById("myTradeBody");
+const myTradeSummary = document.getElementById("myTradeSummary");
+const myTradeList = document.getElementById("myTradeList");
+const myTradeNotice = document.getElementById("myTradeNotice");
+let myTradeLoaded = false;
+let myTradeLoading = false;
+
+const LISTING_TYPE_LABEL = { sell: "판매", buy: "구매" };
+
+// 실제 글이 없을 때 화면 모양을 보여 주기 위한 예시 데이터입니다.
+// 실제 글 등록·삭제 흐름이 채워지면 이 배열과 사용처를 지우면 됩니다.
+const SAMPLE_MY_LISTINGS = [
+  {
+    id: "sample-1",
+    type: "sell",
+    category: "인스타그램",
+    content: "뷰티",
+    title: "인스타그램 1.2만 팔로워 뷰티 계정",
+    price: 450000,
+    created_at: "2026-12-10 10:20:00",
+  },
+  {
+    id: "sample-2",
+    type: "sell",
+    category: "게임",
+    game: "리그 오브 레전드",
+    title: "롤 다이아 계정 판매합니다",
+    price: 180000,
+    created_at: "2026-12-09 18:05:00",
+  },
+  {
+    id: "sample-3",
+    type: "buy",
+    category: "유튜브",
+    content: "게임",
+    title: "유튜브 5천 구독 게임 채널 구해요",
+    price: 300000,
+    created_at: "2026-12-08 09:40:00",
+  },
+];
+
+function formatShortDate(value) {
+  return String(value || "").slice(0, 10).replaceAll("-", ".");
+}
+
+function renderMyTrade(listings, counts, isSample) {
+  if (!myTradeList) return;
+  myTradeList.replaceChildren();
+  if (myTradeNotice) myTradeNotice.hidden = !isSample;
+
+  if (myTradeSummary) {
+    const sell = counts ? Number(counts.sell) || 0 : 0;
+    const buy = counts ? Number(counts.buy) || 0 : 0;
+    myTradeSummary.textContent = `판매 ${sell}건 · 구매 ${buy}건`;
+  }
+
+  if (!listings.length) {
+    const empty = document.createElement("p");
+    empty.className = "member-empty";
+    empty.textContent = "아직 등록한 글이 없습니다. 판매·구매 글을 등록해 보세요.";
+    myTradeList.append(empty);
+    return;
+  }
+
+  listings.forEach((listing) => {
+    const row = document.createElement("div");
+    row.className = "member-item my-trade-item";
+
+    const text = document.createElement("div");
+    text.className = "member-item-text";
+
+    const title = document.createElement("span");
+    title.className = "member-item-title";
+    title.textContent = listing.title;
+
+    const tag = document.createElement("span");
+    tag.className = "member-item-tag";
+
+    const badge = document.createElement("span");
+    badge.className = "my-trade-type" + (listing.type === "buy" ? " is-buy" : "");
+    badge.textContent = LISTING_TYPE_LABEL[listing.type] || "글";
+    tag.append(badge);
+    tag.append(
+      document.createTextNode(
+        [listing.category, listing.game || listing.content, formatShortDate(listing.created_at)]
+          .filter(Boolean)
+          .join(" · ")
+      )
+    );
+
+    text.append(title, tag);
+
+    const side = document.createElement("div");
+    side.className = "my-trade-side";
+
+    const price = document.createElement("span");
+    price.className = "member-item-price";
+    price.textContent = formatWon(listing.price);
+
+    if (isSample) {
+      const sampleTag = document.createElement("span");
+      sampleTag.className = "my-trade-sample-tag";
+      sampleTag.textContent = "예시";
+      side.append(price, sampleTag);
+    } else {
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.className = "my-trade-delete";
+      remove.textContent = "삭제";
+      remove.addEventListener("click", () => deleteMyTrade(listing.id, remove));
+      side.append(price, remove);
+    }
+    row.append(text, side);
+    myTradeList.append(row);
+  });
+}
+
+async function deleteMyTrade(id, button) {
+  if (!window.confirm("이 글을 삭제할까요? 삭제한 글은 되돌릴 수 없습니다.")) return;
+  const original = button.textContent;
+  button.disabled = true;
+  button.textContent = "삭제 중";
+  try {
+    const { response, data } = await request("/api/my/listings/delete", {
+      method: "POST",
+      body: JSON.stringify({ id }),
+    });
+    if (!response.ok) {
+      button.disabled = false;
+      button.textContent = original;
+      toast((data && data.message) || "글을 삭제하지 못했습니다.");
+      return;
+    }
+    toast("글을 삭제했습니다.");
+    loadMyTrade(true);
+  } catch {
+    button.disabled = false;
+    button.textContent = original;
+    toast("서버에 연결하지 못했습니다. 잠시 후 다시 시도해 주세요.");
+  }
+}
+
+async function loadMyTrade(force) {
+  if (!myTradeList || myTradeLoading) return;
+  if (myTradeLoaded && !force) return;
+  myTradeLoaded = true;
+  myTradeLoading = true;
+
+  try {
+    const { response, data } = await request("/api/my/listings");
+    if (response.status === 401) {
+      setMyTrade(null);
+      return;
+    }
+    if (!response.ok || !data || !Array.isArray(data.listings)) {
+      myTradeList.replaceChildren();
+      const failed = document.createElement("p");
+      failed.className = "member-empty";
+      failed.textContent = "내 거래를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.";
+      myTradeList.append(failed);
+      return;
+    }
+    if (!data.listings.length) {
+      renderMyTrade(SAMPLE_MY_LISTINGS, { sell: 2, buy: 1, sample: true }, true);
+      return;
+    }
+    renderMyTrade(data.listings, data.counts, false);
+  } catch {
+    myTradeList.replaceChildren();
+    const failed = document.createElement("p");
+    failed.className = "member-empty";
+    failed.textContent = "서버에 연결하지 못했습니다. 잠시 후 다시 시도해 주세요.";
+    myTradeList.append(failed);
+  } finally {
+    myTradeLoading = false;
+  }
+}
+
+function setMyTrade(user) {
+  if (!myTradeGate && !myTradeBody) return;
+  if (user) {
+    if (myTradeGate) myTradeGate.hidden = true;
+    if (myTradeBody) myTradeBody.hidden = false;
+    loadMyTrade();
+    return;
+  }
+  myTradeLoaded = false;
+  if (myTradeNotice) myTradeNotice.hidden = true;
+  if (myTradeGate) myTradeGate.hidden = false;
+  if (myTradeBody) myTradeBody.hidden = true;
 }
 
 const cachedUser = readAuthCache();
