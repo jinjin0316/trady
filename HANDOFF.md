@@ -129,7 +129,7 @@ D1 데이터베이스는 `DB`라는 이름으로 바인딩해야 합니다.
 |---|---|---|
 |`users`|id, username, email, nickname, name, salt, password_hash, is_admin, created_at|아이디·이메일·닉네임은 대소문자 무시 유니크|
 |`sessions`|token_hash, user_id, expires_at, created_at|쿠키 토큰의 SHA-256만 저장. 7일 유효|
-|`listings`|id, user_id, type, category, platform, content, followers, title, description, created_at|`type`은 `sell` 또는 `buy`. `platform`은 게임 이름, `content`는 콘텐츠 분야|
+|`listings`|id, user_id, type, category, platform, content, followers, title, price, description, created_at|`type`은 `sell` 또는 `buy`. `platform`은 게임 이름, `content`는 콘텐츠 분야|
 |`email_verifications`|email, code_hash, expires_at, verified_at, attempts, send_count, last_sent_at|인증코드 10분, 인증 후 30분 안에 가입 가능|
 
 - 비밀번호: PBKDF2-SHA256, 100,000회, 사용자별 salt
