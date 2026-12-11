@@ -37,7 +37,7 @@ TRADY는 **SNS·게임 계정을 사고파는 한국어 커뮤니티 사이트**
 ## 3. 실행 방법
 
 ```sh
-npm install          # 의존성 설치 (package-lock.json 기준)
+npm install          # 의존성 설치
 npm run dev          # 개발 서버: http://localhost:3000
 npm run build        # dist/ 생성
 npm run preview      # 빌드 결과 미리보기
@@ -91,7 +91,7 @@ D1 데이터베이스는 `DB`라는 이름으로 바인딩해야 합니다.
 ├─ sell.html             판매 등록 폼 + 최근 판매 글 목록 + 검색
 ├─ buy.html              구매 등록 폼 + 최근 구매 글 목록 + 검색
 ├─ my.html               마이페이지(내 정보, 로그아웃)
-├─ worker.js             Cloudflare Worker: /api/* 전부. DB 스키마 자동 생성
+├─ worker.js             Cloudflare Worker: /api/* 전체. DB 스키마 자동 생성
 ├─ public/
 │  ├─ admin.html         관리자 패널(회원 목록·통계·삭제). /admin 으로 접근
 │  └─ hero-tv.png        홈 히어로 이미지
@@ -129,7 +129,7 @@ D1 데이터베이스는 `DB`라는 이름으로 바인딩해야 합니다.
 |---|---|---|
 |`users`|id, username, email, nickname, name, salt, password_hash, is_admin, created_at|아이디·이메일·닉네임은 대소문자 무시 유니크|
 |`sessions`|token_hash, user_id, expires_at, created_at|쿠키 토큰의 SHA-256만 저장. 7일 유효|
-|`listings`|id, user_id, type, category, platform, content, followers, title, price, description, created_at|`type`은 `sell` 또는 `buy`. `platform`은 게임 이름, `content`는 콘텐츠 분야|
+|`listings`|id, user_id, type, category, platform, content, followers, title, description, created_at|`type`은 `sell` 또는 `buy`. `platform`은 게임 이름, `content`는 콘텐츠 분야|
 |`email_verifications`|email, code_hash, expires_at, verified_at, attempts, send_count, last_sent_at|인증코드 10분, 인증 후 30분 안에 가입 가능|
 
 - 비밀번호: PBKDF2-SHA256, 100,000회, 사용자별 salt
@@ -217,13 +217,16 @@ POST 요청은 `Origin` 헤더가 사이트 주소와 다르면 403으로 거절
 
 ---
 
-## 12. 이미지 파일 안내
+## 12. 저장소에 없는 파일 안내
 
-`public/hero-tv.png`(약 881KB)는 저장소에 넣지 않았습니다.
-다음 주소에서 내려받아 `public/`에 넣으면 홈 화면이 원래대로 나옵니다.
+두 파일은 저장소에 넣지 않았습니다. `trady-source.zip`에는 둘 다 들어 있습니다.
 
-```
-https://trady-1wumdj-preview.freebuff.site/hero-tv.png
-```
+1. **`public/hero-tv.png`** (약 881KB, 홈 히어로 이미지)
+   다음 주소에서 내려받아 `public/`에 넣으면 홈 화면이 원래대로 나옵니다.
 
-압축 파일(`trady-source.zip`)에는 이 이미지가 들어 있습니다.
+   ```
+   https://trady-1wumdj-preview.freebuff.site/hero-tv.png
+   ```
+
+2. **`package-lock.json`** (설치 버전 고정 파일)
+   없어도 `npm install`로 설치됩니다. 버전은 `package.json`에 적혀 있습니다.
