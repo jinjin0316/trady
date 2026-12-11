@@ -641,6 +641,45 @@ async function handleListingList(url, env) {
   return json({ ok: true, listings: rows.results.map(publicListing) });
 }
 
+async function handleMyListingList(request, env) {
+  const user = await getSessionUser(request, env);
+  if (!user) return fail(401, "로그인이 필요합니다.");
+
+  const rows = await env.DB.prepare(
+    `SELECT l.id, l.type, l.category, l.platform, l.content, l.followers, l.title, l.price, l.description, l.created_at, u.nickname
+     FROM listings l JOIN users u ON u.id = l.user_id
+     WHERE l.user_id = ? ORDER BY l.id DESC LIMIT 100`
+  )
+    .bind(user.id)
+    .all();
+
+  const listings = rows.results.map(publicListing);
+  const counts = {
+    total: listings.length,
+    sell: listings.filter((item) => item.type === "sell").length,
+    buy: listings.filter((item) => item.type === "buy").length,
+  };
+
+  return json({ ok: true, listings, counts });
+}
+
+async function handleMyListingDelete(request, env) {
+  const user = await getSessionUser(request, env);
+  if (!user) return fail(401, "로그인이 필요합니다.");
+
+  const body = await request.json().catch(() => null);
+  const id = Number(body && body.id);
+  if (!Number.isInteger(id) || id <= 0) return fail(400, "잘못된 요청입니다.");
+
+  const row = await env.DB.prepare("SELECT id FROM listings WHERE id = ? AND user_id = ?")
+    .bind(id, user.id)
+    .first();
+  if (!row) return fail(404, "글을 찾을 수 없습니다.");
+
+  await env.DB.prepare("DELETE FROM listings WHERE id = ?").bind(id).run();
+  return json({ ok: true });
+}
+
 async function handleAdminUsers(request, env) {
   const user = await getSessionUser(request, env);
   if (!user) return fail(401, "로그인이 필요합니다.");
@@ -704,6 +743,8 @@ async function handleApi(request, env, url) {
   if (pathname === "/api/check" && method === "GET") return handleCheck(url, env);
   if (pathname === "/api/listings" && method === "GET") return handleListingList(url, env);
   if (pathname === "/api/listings" && method === "POST") return handleListingCreate(request, env);
+  if (pathname === "/api/my/listings" && method === "GET") return handleMyListingList(request, env);
+  if (pathname === "/api/my/listings/delete" && method === "POST") return handleMyListingDelete(request, env);
   if (pathname === "/api/admin/users" && method === "GET") return handleAdminUsers(request, env);
   if (pathname === "/api/admin/users/delete" && method === "POST") return handleAdminDelete(request, env);
 
